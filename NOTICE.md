@@ -19,7 +19,7 @@ Bugs in this front end should be reported *here*, not to them.
 
 Release builds of `Model3 Paradise.exe` contain an **unmodified** copy of the official Supermodel
 Windows binary and its `Games.xml` / `Music.xml` / `Assets`, taken from the official release
-named in the release notes of each Model3 Paradise version (Model3 Paradise 1.0.0 bundles
+named in the release notes of each Model3 Paradise version (Model3 Paradise 0.9.12 bundles
 `v0.4-20261201-git-792e338`). The complete corresponding source code of that Supermodel version is available at
 <https://github.com/trzy/Supermodel> (tag of the same name). The Supermodel license text is shipped with the app
 (`Supermodel Data/LICENSE.txt`) and in this repository (`LICENSE`).
