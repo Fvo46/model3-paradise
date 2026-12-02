@@ -1,6 +1,6 @@
 # 🌴 Model3 Paradise
 
-**A modern, portable GUI & launcher for [Supermodel](https://github.com/trzy/Supermodel) — the Sega Model 3 arcade emulator.**
+**A modern, portable Supermodel UI — a GUI, launcher and front end for [Supermodel](https://github.com/trzy/Supermodel), the Sega Model 3 arcade emulator.**
 
 Game library with covers · per-game settings · graphical controller/keyboard mapping · one-file portable `.exe` · works with Playnite.
 
@@ -18,7 +18,7 @@ Game library with covers · per-game settings · graphical controller/keyboard m
 
 ## Why?
 
-Supermodel is a command-line emulator (and, at the time of writing, its official releases ship no GUI). Setting up resolution,
+Supermodel is a command-line emulator (and, at the time of writing, its official releases ship no UI). If you were looking for a **Supermodel UI**, a **Model 3 UI / GUI** or a **Sega Model 3 launcher** for Windows, this is it. Setting up resolution,
 audio, the net board and — above all — the controller mapping means editing `Supermodel.ini` and remembering dozens of switches.
 Model3 Paradise puts all of that behind a clean interface, so you can just pick a game and play.
 
@@ -135,7 +135,7 @@ It bundles an unmodified copy of Supermodel (also GPLv3); full credits and third
 
 ## 🇪🇸 Resumen en español
 
-**Model3 Paradise** es una interfaz gráfica moderna y portátil para **Supermodel**, el emulador de Sega Model 3.
+**Model3 Paradise** es una interfaz gráfica (UI / GUI) moderna y portátil para **Supermodel**, el emulador de Sega Model 3.
 Biblioteca con portadas (pensada para arte 2:3, p. ej. 600×900), vista cuadrícula/lista, ajustes globales y por juego,
 **editor gráfico de controles** (teclado, mando y ratón), buscador de portadas, y un modo directo
 `"Model3 Paradise.exe" --play "<rom.zip>"` para **Playnite** y otros frontends (un solo perfil de emulador para todos los juegos).
