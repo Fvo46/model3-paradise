@@ -1,0 +1,19 @@
+# build output & engine (fetched by build.ps1, never committed)
+build/
+dist/
+runtime/
+*.exe
+*.zip
+__pycache__/
+*.pyc
+
+# per-user data created at runtime
+Supermodel Data/
+launcher_settings.json
+covers/
+
+# ROMs and saves must never be committed
+*.nv
+*.st[0-9]
+Roms/
+ROMs/

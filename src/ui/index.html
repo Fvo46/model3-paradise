@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Model3 Paradise</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg:#0b0d14;--panel:#121522;--panel2:#181c2e;--line:#232842;--text:#e8eaf6;--mute:#8b90ad;
+  --accent:#ff3d6e;--accent2:#7c5cff;--ok:#2ee59d;--radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a3050;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+.app{display:grid;grid-template-columns:230px 1fr;height:100vh}
+/* sidebar */
+aside{background:linear-gradient(180deg,#10132000,#10132000),var(--panel);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;padding:0 10px 18px}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-style:normal;font-weight:800;box-shadow:0 6px 22px #ff3d6e55}
+.logo b{display:block;font-size:15px;letter-spacing:.3px}.logo small{color:var(--mute);font-size:11px}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:0;background:none;text-align:left;cursor:pointer;color:var(--mute);transition:.15s}
+.nav:hover{background:var(--panel2);color:var(--text)}
+.nav.on{background:linear-gradient(90deg,#ff3d6e22,#7c5cff1a);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
+.nav span.c{margin-left:auto;font-size:11px;background:#ffffff12;padding:1px 8px;border-radius:99px}
+.sep{height:1px;background:var(--line);margin:10px 6px}
+.grow{flex:1}
+/* main */
+main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;position:relative}
+header{display:flex;gap:12px;align-items:center;padding:18px 26px;border-bottom:1px solid var(--line);background:#0b0d14cc;backdrop-filter:blur(8px)}
+.search{flex:1;max-width:460px;position:relative}
+.search input{width:100%;padding:11px 14px 11px 40px;background:var(--panel);border:1px solid var(--line);border-radius:12px;outline:none}
+.search input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px #7c5cff33}
+.search:before{content:"⌕";position:absolute;left:14px;top:6px;font-size:20px;color:var(--mute)}
+select.sel,.btn{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;outline:none}
+.btn:hover{border-color:#3a4170;background:var(--panel2)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#ff7a3d);border:0;font-weight:700;color:#fff;box-shadow:0 8px 24px #ff3d6e44}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.danger{background:#ff3d3d22;border-color:#ff3d3d66;color:#ff8a8a}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:26px}
+h2{margin:0 0 18px;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+/* cover frame: made for 2:3 portrait art (e.g. 600x900); other ratios get letterboxed over a blurred backdrop */
+.cv{position:relative;overflow:hidden;background:#0d1020}
+.cv:before{content:"";position:absolute;inset:-14px;background:var(--bg) center/cover;filter:blur(16px) brightness(.5)}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cv img.fill{object-fit:cover}
+.cv .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:42px;color:#2c3358}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:none;padding:9px 13px;cursor:pointer;color:var(--mute);font-size:16px}
+.seg button.on{background:linear-gradient(135deg,#ff3d6e33,#7c5cff33);color:var(--text)}
+.list{display:flex;flex-direction:column;gap:10px}
+.row2{display:grid;grid-template-columns:60px 1fr 70px 140px 110px 40px 46px;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px 8px 8px;cursor:pointer;transition:.15s}
+.row2:hover{border-color:#4a3fa0;background:var(--panel2)}
+.row2.norom{opacity:.55}.row2.norom .cv{filter:grayscale(1)}
+.row2 .cv{width:60px;aspect-ratio:2/3;border-radius:8px}
+.row2 .t{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row2 .s{color:var(--mute);font-size:12px}
+.row2 .m{color:var(--mute);font-size:13px}
+.row2 .fav{background:none;border:0;font-size:18px;color:#fff6;cursor:pointer}.row2 .fav.on{color:#ffcc33}
+.row2 .play{width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--accent),#ff7a3d);color:#fff;cursor:pointer}
+/* controls editor */
+.ctl-grp{margin-bottom:26px}
+.ctl-grp h3{margin:0 0 4px;font-size:16px}.ctl-grp p{margin:0 0 10px;color:var(--mute);font-size:12.5px}
+.ctl-row{display:grid;grid-template-columns:210px 1fr auto;gap:12px;align-items:center;padding:9px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.ctl-row.listen{border-color:var(--accent);box-shadow:0 0 0 3px #ff3d6e33;background:#2a1220}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:28px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#ffffff12;border:1px solid #ffffff1a;border-radius:8px;padding:3px 6px 3px 10px;font-size:12.5px}
+.chip.k{background:#7c5cff22;border-color:#7c5cff55}.chip.j{background:#2ee59d1a;border-color:#2ee59d55}.chip.mo{background:#ff7a3d1f;border-color:#ff7a3d66}
+.chip b{cursor:pointer;color:var(--mute);font-weight:400;padding:0 3px}.chip b:hover{color:#ff7a99}
+.chip.none{background:none;border-style:dashed;color:var(--mute);padding:3px 10px}
+.mini{background:none;border:1px solid var(--line);border-radius:8px;color:var(--mute);padding:4px 10px;cursor:pointer;font-size:12px}.mini:hover{color:var(--text);border-color:#3a4170}
+.ctl-top{position:sticky;top:-26px;z-index:5;background:var(--bg);padding:10px 0 12px;margin-top:-10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hint{color:var(--mute);font-size:12.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;position:relative;transition:transform .18s,box-shadow .18s,border-color .18s}
+.card:hover{transform:translateY(-4px);border-color:#4a3fa0;box-shadow:0 14px 34px #0009,0 0 0 1px #7c5cff55}
+.card .img{aspect-ratio:2/3}
+.card .img:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#121522ee)}
+.card .play{position:absolute;right:12px;bottom:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--accent),#ff7a3d);color:#fff;font-size:16px;cursor:pointer;opacity:0;transform:scale(.8);transition:.18s;box-shadow:0 8px 22px #ff3d6e66}
+.card:hover .play{opacity:1;transform:none}
+.card .fav{position:absolute;left:10px;top:8px;z-index:2;background:#0008;border:0;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:16px;color:#fff9}
+.card .fav.on{color:#ffcc33}
+.card .info{padding:12px 14px 14px}
+.card .t{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.tag{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:99px;background:#ffffff10;color:var(--mute);margin-right:4px;margin-top:8px}
+.tag.ok{background:#2ee59d1f;color:var(--ok)}.tag.no{background:#ff3d6e1f;color:#ff7a99}
+.card.norom{opacity:.55}.card.norom .img{filter:grayscale(1)}
+.empty{color:var(--mute);text-align:center;padding:80px 0}
+/* drawer */
+.overlay{position:fixed;inset:0;background:#0009;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.overlay.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(105%);transition:.28s cubic-bezier(.2,.8,.2,1);z-index:30;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer .hero{height:300px;position:relative;flex:none}
+.drawer .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 20%,var(--panel))}
+.drawer .x{position:absolute;right:14px;top:14px;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:#000a;cursor:pointer;font-size:16px}
+.drawer .body{padding:0 26px 26px;overflow:auto;flex:1;margin-top:-34px;position:relative;z-index:2}
+.drawer h3{margin:0;font-size:24px}
+.meta{color:var(--mute);margin:4px 0 18px}
+.row{display:flex;gap:10px;margin-bottom:22px}.row .btn.primary{flex:1;padding:13px;font-size:15px}
+.sec{margin:20px 0 8px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute)}
+.set{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.set label{color:#cfd3ec}
+.set select,.set input[type=number],.set input[type=text]{background:#0d1020;border:1px solid var(--line);border-radius:8px;padding:6px 10px;outline:none;min-width:130px}
+.set input[type=text]{width:100%}.set .full{grid-column:1/-1}
+.set input[type=range]{width:150px;accent-color:var(--accent)}
+.sw{position:relative;display:inline-block;flex:none;width:42px;height:24px}.sw input{display:none}
+.sw span{position:absolute;inset:0;background:#2a3050;border-radius:99px;cursor:pointer;transition:.2s}
+.sw span:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:linear-gradient(135deg,var(--accent2),var(--accent))}.sw input:checked+span:after{left:21px}
+.scopebar{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:12px;margin-bottom:6px}
+/* running bar */
+.runbar{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:var(--panel2);border:1px solid #2ee59d66;border-radius:16px;padding:12px 16px 12px 20px;display:flex;align-items:center;gap:16px;z-index:40;box-shadow:0 14px 40px #000a;transition:.3s}
+.runbar.on{transform:translate(-50%,0)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #2ee59d99;animation:p 1.6s infinite}
+@keyframes p{70%{box-shadow:0 0 0 10px #0000}100%{box-shadow:0 0 0 0 #0000}}
+.toast{position:fixed;top:20px;left:50%;transform:translate(-50%,-140%);opacity:0;pointer-events:none;background:#3a1620;border:1px solid #ff3d6e88;padding:12px 20px;border-radius:12px;z-index:50;transition:.3s}
+.toast.on{transform:translate(-50%,0);opacity:1}
+pre.log{background:#080a12;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font:12px/1.5 Consolas,monospace;color:#a9b0d6;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="logo"><img src="/icon.png" width="38" height="38" style="border-radius:10px"><div><b>Model3 Paradise</b><small>GUI for Supermodel</small></div></div>
+    <button class="nav on" data-v="installed">🎮 Mi biblioteca <span class="c" id="c-installed"></span></button>
+    <button class="nav" data-v="fav">★ Favoritos <span class="c" id="c-fav"></span></button>
+    <button class="nav" data-v="all">🗂 Todos los juegos <span class="c" id="c-all"></span></button>
+    <div class="sep"></div>
+    <button class="nav" data-v="settings">⚙ Ajustes globales</button>
+    <button class="nav" data-v="controls">🕹 Controles</button>
+    <button class="nav" data-v="log">📜 Registro</button>
+    <button class="nav" data-v="about">ℹ Acerca de</button>
+    <div class="grow"></div>
+    <div style="color:var(--mute);font-size:11px;padding:8px 12px" id="rootpath"></div>
+  </aside>
+  <main>
+    <header id="hdr">
+      <div class="search"><input id="q" placeholder="Buscar juego, año, fabricante…" autocomplete="off"></div>
+      <select class="sel" id="sort">
+        <option value="title">Orden: Nombre</option><option value="year">Orden: Año</option>
+      </select>
+      <div class="seg"><button id="vm-grid" title="Cuadrícula">▦</button><button id="vm-list" title="Lista">☰</button></div>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--mute);cursor:pointer"><span class="sw"><input type="checkbox" id="clones"><span></span></span>Mostrar variantes</label>
+    </header>
+    <div class="scroll" id="view"></div>
+  </main>
+</div>
+
+<div class="overlay" id="ov"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="runbar" id="runbar"><span class="dot"></span><div><b id="runname"></b><div style="color:var(--mute);font-size:12px">en ejecución</div></div><button class="btn danger" id="stop">■ Detener</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const api=(p,b)=>fetch('/api/'+p,b===undefined?{}:{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
+let games=[],S={},view='installed',cur=null;
+
+const FIELDS=[
+ ['Vídeo',[
+  ['resolution','Resolución','res'],['fullscreen','Pantalla completa','bool'],['borderless','Ventana sin bordes','bool'],
+  ['vsync','Sincronización vertical (VSync)','bool'],['throttle','Limitar a velocidad original','bool'],['showFps','Mostrar FPS en el título','bool'],
+  ['wideScreen','Ampliar campo de visión (16:9)','bool'],['wideBg','Ampliar fondo 2D también','bool'],['stretch','Estirar a la ventana','bool'],
+  ['supersampling','Supermuestreo','sel',[1,2,3,4,5,6,7,8].map(n=>[n,n+'x'])],
+  ['upscaleMode','Filtro de capa 2D','sel',[[0,'0 · Nítido'],[1,'1 · Suave'],[2,'2 · Equilibrado'],[3,'3 · Alta calidad']]],
+  ['crtColors','Colores CRT','sel',[[0,'Desactivado'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']]],
+  ['new3d','Motor 3D nuevo (preciso)','bool'],['quadRendering','Renderizado de quads','bool'],['trueHz','Frecuencia real 57.52 Hz','bool'],['noWhiteFlash','Sin destello blanco','bool']]],
+ ['Audio',[
+  ['sound','Sonido (efectos)','bool'],['dsb','Música (DSB)','bool'],['soundVolume','Volumen efectos','range'],['musicVolume','Volumen música','range'],
+  ['channels','Canales de audio','sel',[[2,'Estéreo (2) — recomendado'],[4,'Cuádruple (4)']]],
+  ['balance','Balance delantero/trasero','range',-100,100],['flipStereo','Invertir estéreo','bool']]],
+ ['Control',[
+  ['forceFeedback','Force feedback','bool'],
+  ['crosshairs','Miras (juegos de pistola)','sel',[[0,'Ninguna'],[1,'Jugador 1'],[2,'Jugador 2'],[3,'Ambos']]]]],
+ ['Rendimiento',[
+  ['net','Placa de red simulada (necesaria en Daytona 2, Sega Rally 2…)','bool'],['multiThreaded','Multihilo','bool'],['gpuThread','Hilo de GPU separado','bool'],['ppcFrequency','Frecuencia PowerPC (MHz, 0 = auto)','num']]],
+ ['Avanzado',[['extraArgs','Argumentos extra de línea de comandos','text']]]
+];
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3500)}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+async function load(){
+  [games,S]=await Promise.all([api('library'),api('settings')]);
+  $('#rootpath').textContent=S.root;
+  render();
+}
+function baseTitle(g){return g.title}
+function filtered(){
+  const q=$('#q').value.trim().toLowerCase(), showClones=$('#clones').checked;
+  let l=games.filter(g=>{
+    if(view==='installed'&&!g.hasRom)return false;
+    if(view==='fav'&&!g.fav)return false;
+    if(!showClones&&g.parent&&(view==='all'||games.some(p=>p.id===g.parent&&(view!=='installed'||p.hasRom))))return false;
+    if(q&&!(`${g.title} ${g.version} ${g.year} ${g.maker} ${g.id}`.toLowerCase().includes(q)))return false;
+    return true;});
+  const s=$('#sort').value;
+  l.sort((a,b)=>s==='year'?(a.year-b.year||a.title.localeCompare(b.title)):a.title.localeCompare(b.title));
+  return l;
+}
+/* cover frame (designed for 2:3 art such as 600x900; other ratios are letterboxed over a blurred copy) */
+function cover(g,cls,extra=''){
+  if(!g.hasSnap)return `<div class="${cls} cv"><div class="ph">◈</div>${extra}</div>`;
+  const u=`/snap/${g.id}.jpg?v=${g.snapV}`;
+  return `<div class="${cls} cv" style="--bg:url(${u})"><img src="${u}" loading="lazy" alt="" onload="fit(this)">${extra}</div>`;
+}
+function fit(i){const r=i.naturalWidth/i.naturalHeight;if(Math.abs(r-2/3)<0.04)i.classList.add('fill')}
+let vmode=localStorage.getItem('vmode')||'grid';
+function tags(g){return `<span class="tag">${esc(g.year)}</span>${g.platform&&g.platform!=='Sega Model 3'?`<span class="tag">${esc(g.platform)}</span>`:''}${g.hasRom?'<span class="tag ok">Instalado</span>':'<span class="tag no">Sin ROM</span>'}${g.custom?'<span class="tag">Ajustes propios</span>':''}`}
+function render(){
+  $('#c-installed').textContent=games.filter(g=>g.hasRom).length;
+  $('#c-fav').textContent=games.filter(g=>g.fav).length;
+  $('#c-all').textContent=games.length;
+  $$('.nav[data-v]').forEach(n=>n.classList.toggle('on',n.dataset.v===view));
+  $('#vm-grid').classList.toggle('on',vmode==='grid');$('#vm-list').classList.toggle('on',vmode==='list');
+  const v=$('#view');
+  $('#hdr').style.display=(view==='settings'||view==='log'||view==='controls'||view==='about')?'none':'flex';
+  if(view==='settings'){
+    const roms=`<div class="sec" style="margin-top:0">Carpeta de ROMs</div><div class="set" style="margin-bottom:6px">
+      <input type="text" class="full" id="romsdir" value="${esc(S.romsDir)}" spellcheck="false">
+      <div id="romsmsg" class="hint">${S.romsCount>=0?S.romsCount+' archivos .zip encontrados':'La carpeta no existe'}</div>
+      <div><button class="mini" id="romsbrowse">Examinar…</button> <button class="mini" id="romssave">Guardar</button></div></div>`;
+    v.innerHTML='<h2>Ajustes globales</h2><div class="scopebar">Se aplican a todos los juegos, salvo los que tengan ajustes propios.</div>'+roms+form(S.global);
+    bind(S.global,()=>api('settings',{values:S.global}));
+    const saveRoms=async()=>{const r=await api('roms-dir',{path:$('#romsdir').value});
+      if(!r.ok){$('#romsmsg').textContent=r.error;return}
+      S=await api('settings');games=await api('library');render();toast('Carpeta de ROMs guardada ('+r.count+' archivos)')};
+    $('#romssave').onclick=saveRoms;
+    $('#romsbrowse').onclick=async()=>{const r=await api('pick-folder',{});if(r.path){$('#romsdir').value=r.path;saveRoms()}else $('#romsmsg').textContent='Escribe la ruta a mano y pulsa Guardar'};
+    return}
+  if(view==='log'){api('log').then(r=>{v.innerHTML='<h2>Registro de Supermodel</h2><pre class="log">'+esc(r.log||'(vacío)')+'</pre>'});return}
+  if(view==='controls'){renderControls();return}
+  if(view==='about'){
+    v.innerHTML=`<div style="max-width:640px"><div style="display:flex;gap:18px;align-items:center;margin-bottom:22px"><img src="/icon.png" width="84" height="84" style="border-radius:20px"><div><h2 style="margin:0">${esc(S.appName)}</h2><div class="hint">Versión ${esc(S.appVersion)} · motor Supermodel ${esc(S.engine)}</div></div></div>
+      <p class="hint" style="margin-top:-8px">Creado por <b>Fvo46</b> con la ayuda de <b>Claude</b> (IA de Anthropic).</p>
+      <p>Una interfaz moderna para el emulador <b>Supermodel</b> (Sega Model 3): biblioteca con portadas, ajustes por juego, editor gráfico de controles y modo directo para frontends como Playnite.</p>
+      <div class="sec">Créditos</div>
+      <div class="set" style="grid-template-columns:1fr;gap:8px">
+        <div><b>Supermodel</b> — © 2003-2026 <b>The Supermodel Team</b>. Todo el trabajo de emulación es suyo; este proyecto solo es una interfaz que lo ejecuta. Se distribuye bajo <b>GNU GPL v3</b>.</div>
+        <div class="hint">Este proyecto es independiente y no está afiliado ni respaldado por el Supermodel Team. No incluye ROMs.</div>
+        <div><button class="mini" data-url="https://github.com/trzy/Supermodel">Supermodel en GitHub ↗</button> <button class="mini" data-url="https://www.gnu.org/licenses/gpl-3.0.html">Licencia GPL v3 ↗</button></div>
+      </div>
+      <div class="sec">Modo directo (Playnite y otros)</div>
+      <div class="set" style="grid-template-columns:1fr"><code style="user-select:all">"Model3 Paradise.exe" --play "{ImagePath}"</code><div class="hint">Lanza el juego con tus ajustes y controles, sin abrir esta ventana, y espera a que termine.</div></div></div>`;
+    return}
+  const l=filtered();
+  const titles={installed:'Mi biblioteca',fav:'Favoritos',all:'Todos los juegos compatibles'};
+  if(!l.length){v.innerHTML='<div class="empty">No hay juegos que mostrar.'+(view==='installed'?'<br>Coloca tus ROMs (.zip) en <b>'+esc(S.romsDir)+'</b><br>o elige otra carpeta en <a href="#" id="gotoset" style="color:var(--accent2)">Ajustes globales</a>.':'')+'</div>';return}
+  const head=`<h2>${titles[view]} <span style="color:var(--mute);font-size:14px;font-weight:400">${l.length}</span></h2>`;
+  if(vmode==='list'){
+    v.innerHTML=head+'<div class="list">'+l.map(g=>`
+     <div class="row2 ${g.hasRom?'':'norom'}" data-id="${g.id}">${cover(g,'')}
+      <div style="min-width:0"><div class="t">${esc(g.title)}</div><div class="s">${esc(g.version)}</div></div>
+      <div class="m">${esc(g.year)}</div><div class="m">${esc(g.maker)}</div>
+      <div>${g.hasRom?'<span class="tag ok" style="margin:0">Instalado</span>':'<span class="tag no" style="margin:0">Sin ROM</span>'}</div>
+      <button class="fav ${g.fav?'on':''}" data-fav="${g.id}" title="Favorito">${g.fav?'★':'☆'}</button>
+      ${g.hasRom?`<button class="play" data-play="${g.id}" title="Jugar">▶</button>`:'<span></span>'}</div>`).join('')+'</div>';
+    return;
+  }
+  v.innerHTML=head+'<div class="grid">'+l.map(g=>`
+   <div class="card ${g.hasRom?'':'norom'}" data-id="${g.id}">
+    ${cover(g,'img',`<button class="fav ${g.fav?'on':''}" data-fav="${g.id}" title="Favorito">${g.fav?'★':'☆'}</button>${g.hasRom?`<button class="play" data-play="${g.id}" title="Jugar">▶</button>`:''}`)}
+    <div class="info"><div class="t">${esc(g.title)}</div><div class="s">${esc(g.version)}</div>${tags(g)}</div></div>`).join('')+'</div>';
+}
+
+/* ---------- Controls editor ---------- */
+const CTL=[
+ ['Sistema','Monedas, inicio y servicio — valen para todos los juegos',[['Coin1','Moneda J1'],['Coin2','Moneda J2'],['Start1','Start J1'],['Start2','Start J2'],['ServiceA','Servicio A'],['ServiceB','Servicio B'],['TestA','Test A'],['TestB','Test B']]],
+ ['Palanca','Virtua Fighter 3, Fighting Vipers 2, Virtua Striker 2, Spikeout…',[['JoyUp','Arriba J1'],['JoyDown','Abajo J1'],['JoyLeft','Izquierda J1'],['JoyRight','Derecha J1'],['JoyUp2','Arriba J2'],['JoyDown2','Abajo J2'],['JoyLeft2','Izquierda J2'],['JoyRight2','Derecha J2']]],
+ ['Lucha','Virtua Fighter 3, Fighting Vipers 2',[['Punch','Puño J1'],['Kick','Patada J1'],['Guard','Guardia J1'],['Escape','Escape J1'],['Punch2','Puño J2'],['Kick2','Patada J2'],['Guard2','Guardia J2'],['Escape2','Escape J2']]],
+ ['Fútbol','Virtua Striker 2 (todas las versiones)',[['ShortPass','Pase corto J1'],['LongPass','Pase largo J1'],['Shoot','Tiro J1'],['ShortPass2','Pase corto J2'],['LongPass2','Pase largo J2'],['Shoot2','Tiro J2']]],
+ ['Acción','Spikeout, Dirt Devils…',[['Shift','Shift / Acción 1'],['Beat','Golpe / Acción 2'],['Charge','Carga / Acción 3'],['Jump','Salto / Acción 4']]],
+ ['Conducción','Daytona 2, Scud Race, Sega Rally 2, Le Mans 24…',[['SteeringLeft','Girar izquierda (teclado)'],['SteeringRight','Girar derecha (teclado)'],['Steering','Volante (eje analógico)'],['Accelerator','Acelerador'],['Brake','Freno'],['GearShiftUp','Subir marcha'],['GearShiftDown','Bajar marcha'],['GearShift1','Marcha 1'],['GearShift2','Marcha 2'],['GearShift3','Marcha 3'],['GearShift4','Marcha 4'],['GearShiftN','Punto muerto'],['VR1','Botón VR 1'],['VR2','Botón VR 2'],['VR3','Botón VR 3'],['VR4','Botón VR 4'],['ViewChange','Cambiar vista'],['HandBrake','Freno de mano'],['RearBrake','Freno trasero'],['MusicSelect','Cambiar música']]],
+ ['Virtual-On','Cyber Troopers Virtual-On (doble palanca)',[['TwinJoyTurnLeft','Girar izquierda'],['TwinJoyTurnRight','Girar derecha'],['TwinJoyForward','Avanzar'],['TwinJoyReverse','Retroceder'],['TwinJoyStrafeLeft','Desplazar izquierda'],['TwinJoyStrafeRight','Desplazar derecha'],['TwinJoyJump','Saltar'],['TwinJoyCrouch','Agacharse'],['TwinJoyShot1','Disparo 1'],['TwinJoyShot2','Disparo 2'],['TwinJoyTurbo1','Turbo 1'],['TwinJoyTurbo2','Turbo 2'],['TwinJoyLeft1','Palanca izq. 1 ←'],['TwinJoyLeft2','Palanca izq. 2 ←'],['TwinJoyRight1','Palanca izq. 1 →'],['TwinJoyRight2','Palanca izq. 2 →'],['TwinJoyUp1','Palanca der. 1 ↑'],['TwinJoyUp2','Palanca der. 2 ↑'],['TwinJoyDown1','Palanca der. 1 ↓'],['TwinJoyDown2','Palanca der. 2 ↓']]],
+ ['Joystick analógico','Star Wars Trilogy',[['AnalogJoyLeft','Izquierda'],['AnalogJoyRight','Derecha'],['AnalogJoyUp','Arriba'],['AnalogJoyDown','Abajo'],['AnalogJoyX','Eje X (analógico)'],['AnalogJoyY','Eje Y (analógico)'],['AnalogJoyTrigger','Gatillo'],['AnalogJoyEvent','Evento'],['AnalogJoyTrigger2','Gatillo 2'],['AnalogJoyEvent2','Evento 2']]],
+ ['Pistola','The Lost World, L.A. Machineguns',[['GunLeft','Izquierda J1'],['GunRight','Derecha J1'],['GunUp','Arriba J1'],['GunDown','Abajo J1'],['GunX','Eje X J1 (analógico)'],['GunY','Eje Y J1 (analógico)'],['Trigger','Disparo J1'],['Offscreen','Fuera de pantalla J1'],['GunLeft2','Izquierda J2'],['GunRight2','Derecha J2'],['GunUp2','Arriba J2'],['GunDown2','Abajo J2'],['GunX2','Eje X J2 (analógico)'],['GunY2','Eje Y J2 (analógico)'],['Trigger2','Disparo J2'],['Offscreen2','Fuera de pantalla J2']]],
+ ['Pistola analógica','The Ocean Hunter',[['AnalogGunLeft','Izquierda J1'],['AnalogGunRight','Derecha J1'],['AnalogGunUp','Arriba J1'],['AnalogGunDown','Abajo J1'],['AnalogGunX','Eje X J1 (analógico)'],['AnalogGunY','Eje Y J1 (analógico)'],['AnalogTriggerLeft','Gatillo izq. J1'],['AnalogTriggerRight','Gatillo der. J1'],['AnalogGunLeft2','Izquierda J2'],['AnalogGunRight2','Derecha J2'],['AnalogGunUp2','Arriba J2'],['AnalogGunDown2','Abajo J2'],['AnalogGunX2','Eje X J2 (analógico)'],['AnalogGunY2','Eje Y J2 (analógico)'],['AnalogTriggerLeft2','Gatillo izq. J2'],['AnalogTriggerRight2','Gatillo der. J2']]],
+ ['Ski Champ','',[['SkiLeft','Izquierda'],['SkiRight','Derecha'],['SkiUp','Arriba'],['SkiDown','Abajo'],['SkiX','Eje X (analógico)'],['SkiY','Eje Y (analógico)'],['SkiPollLeft','Bastón izquierdo'],['SkiPollRight','Bastón derecho'],['SkiSelect1','Selección 1'],['SkiSelect2','Selección 2'],['SkiSelect3','Selección 3']]],
+ ['Magical Truck Adventure','',[['MagicalLeverUp1','Palanca 1 arriba'],['MagicalLeverDown1','Palanca 1 abajo'],['MagicalLeverUp2','Palanca 2 arriba'],['MagicalLeverDown2','Palanca 2 abajo'],['MagicalLever1','Palanca 1 (analógico)'],['MagicalLever2','Palanca 2 (analógico)'],['MagicalPedal1','Pedal 1'],['MagicalPedal2','Pedal 2']]],
+ ['Pesca','Sega Bass Fishing',[['FishingRodLeft','Caña izquierda'],['FishingRodRight','Caña derecha'],['FishingRodUp','Caña arriba'],['FishingRodDown','Caña abajo'],['FishingStickLeft','Palanca izquierda'],['FishingStickRight','Palanca derecha'],['FishingStickUp','Palanca arriba'],['FishingStickDown','Palanca abajo'],['FishingRodX','Caña eje X (analógico)'],['FishingRodY','Caña eje Y (analógico)'],['FishingStickX','Palanca eje X (analógico)'],['FishingStickY','Palanca eje Y (analógico)'],['FishingReel','Carrete'],['FishingCast','Lanzar'],['FishingSelect','Seleccionar'],['FishingTension','Tensión']]]
+];
+const ANALOG=/^(Steering|GunX2?|GunY2?|AnalogGunX2?|AnalogGunY2?|AnalogJoyX|AnalogJoyY|SkiX|SkiY|MagicalLever[12]|FishingRodX|FishingRodY|FishingStickX|FishingStickY)$/;
+const KEYMAP={Space:'SPACE',Enter:'RETURN',NumpadEnter:'KEYPADENTER',Tab:'TAB',Backspace:'BACKSPACE',ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',
+ ShiftLeft:'SHIFT',ShiftRight:'SHIFT',ControlLeft:'CTRL',ControlRight:'CTRL',AltLeft:'ALT',AltRight:'ALT',Home:'HOME',End:'END',PageUp:'PAGEUP',PageDown:'PAGEDOWN',Insert:'INSERT',Delete:'DELETE',
+ NumpadAdd:'KEYPADPLUS',NumpadSubtract:'KEYPADMINUS',NumpadMultiply:'KEYPADMULTIPLY',NumpadDivide:'KEYPADDIVIDE',NumpadDecimal:'KEYPADPERIOD'};
+function codeToKey(c){
+  let m;
+  if(m=c.match(/^Key([A-Z])$/))return 'KEY_'+m[1];
+  if(m=c.match(/^Digit(\d)$/))return 'KEY_'+m[1];
+  if(m=c.match(/^Numpad(\d)$/))return 'KEY_KEYPAD'+m[1];
+  if(m=c.match(/^F(\d{1,2})$/))return 'KEY_F'+m[1];
+  return KEYMAP[c]?'KEY_'+KEYMAP[c]:null;
+}
+const AX={XAXIS:'X',YAXIS:'Y',ZAXIS:'Z',RXAXIS:'X der.',RYAXIS:'Y der.',RZAXIS:'Z der.'};
+function nice(t){
+  let m;
+  if(t==='NONE')return null;
+  if(m=t.match(/^KEY_(.+)$/)){const n=m[1].replace('KEYPAD','Num ');return ['k','⌨ '+n]}
+  if(m=t.match(/^JOY(\d?)_BUTTON(\d+)$/))return ['j',`🎮${m[1]} Botón ${m[2]}`];
+  if(m=t.match(/^JOY(\d?)_(XAXIS|YAXIS|ZAXIS|RXAXIS|RYAXIS|RZAXIS)(_POS|_NEG)?$/))return ['j',`🎮${m[1]} Eje ${AX[m[2]]}${m[3]==='_POS'?' +':m[3]==='_NEG'?' −':''}`];
+  if(m=t.match(/^JOY(\d?)_(UP|DOWN|LEFT|RIGHT)$/)){const d={UP:'↑',DOWN:'↓',LEFT:'←',RIGHT:'→'}[m[2]];return ['j',`🎮${m[1]} Cruceta ${d}`]}
+  if(m=t.match(/^MOUSE_(XAXIS|YAXIS)$/))return ['mo','🖱 Eje '+(m[1]==='XAXIS'?'X':'Y')];
+  if(m=t.match(/^MOUSE_(LEFT|RIGHT|MIDDLE)_BUTTON$/))return ['mo','🖱 Clic '+{LEFT:'izq.',RIGHT:'der.',MIDDLE:'central'}[m[1]]];
+  return ['j',t];
+}
+let INP={},listenRow=null,gpTimer=null,gpBase=null,inpSave;
+async function renderControls(){
+  const r=await api('inputs');INP=r.values;
+  const v=$('#view');
+  let h=`<div class="ctl-top"><h2 style="margin:0">Controles</h2><span class="hint" style="flex:1">Pulsa «＋ Añadir» y luego una tecla, un botón del mando o mueve un eje. <b>Esc</b> cancela. Los cambios se guardan solos.</span>
+   <button class="mini" id="ctl-native" title="Asistente de consola de Supermodel">Asistente original</button>${r.hasBackup?'<button class="mini" id="ctl-restore">Restaurar originales</button>':''}</div>`;
+  for(const [title,sub,items] of CTL){
+    const rows=items.filter(([k])=>('Input'+k) in INP);
+    if(!rows.length)continue;
+    h+=`<div class="ctl-grp"><h3>${title}</h3><p>${sub}</p>`+rows.map(([k,label])=>`<div class="ctl-row" data-k="${k}"><div>${label}</div><div class="chips"></div><div><button class="mini" data-add="${k}">＋ Añadir</button> <button class="mini" data-clr="${k}" title="Borrar todos">✕</button></div></div>`).join('')+'</div>';
+  }
+  v.innerHTML=h;
+  $$('.ctl-row').forEach(r=>drawChips(r.dataset.k));
+  const nat=$('#ctl-native');if(nat)nat.onclick=async()=>{const x=await api('config-inputs',{});if(!x.ok)toast(x.error)};
+  const rs=$('#ctl-restore');if(rs)rs.onclick=async()=>{if(confirm('¿Restaurar los controles originales de Supermodel.ini?')){await api('inputs-restore',{});renderControls()}};
+}
+function toks(k){const s=(INP['Input'+k]||'').trim();return s&&s!=='NONE'?s.split(',').map(x=>x.trim()).filter(Boolean):[]}
+function setToks(k,list){INP['Input'+k]=list.length?list.join(','):'NONE';drawChips(k);clearTimeout(inpSave);inpSave=setTimeout(()=>api('inputs',{values:INP}),250)}
+function drawChips(k){
+  const row=document.querySelector(`.ctl-row[data-k="${k}"] .chips`);if(!row)return;
+  const l=toks(k);
+  row.innerHTML=l.length?l.map((t,i)=>{const n=nice(t);return `<span class="chip ${n[0]}">${esc(n[1])}<b data-del="${k}:${i}" title="Quitar">✕</b></span>`}).join(''):'<span class="chip none">Sin asignar</span>';
+}
+function stopListen(){
+  if(listenRow){const r=document.querySelector(`.ctl-row[data-k="${listenRow}"]`);if(r)r.classList.remove('listen');
+    const b=document.querySelector(`[data-add="${listenRow}"]`);if(b)b.textContent='＋ Añadir'}
+  listenRow=null;cancelAnimationFrame(gpTimer);gpBase=null;
+}
+function startListen(k){
+  stopListen();listenRow=k;
+  document.querySelector(`.ctl-row[data-k="${k}"]`).classList.add('listen');
+  document.querySelector(`[data-add="${k}"]`).textContent='Esperando…';
+  // snapshot of pads already active (held buttons / stick rest) — pads that appear later start from a clean slate
+  gpBase={};
+  for(const p of ((navigator.getGamepads?navigator.getGamepads():[])||[]))if(p)gpBase[p.index]={b:p.buttons.map(b=>b.pressed),a:p.axes.slice()};
+  pollPad();
+}
+function assign(tok){
+  if(!listenRow)return;const k=listenRow;const l=toks(k);
+  if(!l.includes(tok))l.push(tok);
+  stopListen();setToks(k,l);
+}
+/* Gamepad -> Supermodel (DirectInput naming, calibrated for Xbox/XInput-style pads) */
+const PADBTN={0:1,1:2,2:3,3:4,4:5,5:6,8:7,9:8,10:9,11:10};
+function pollPad(){
+  if(!listenRow)return;
+  const pads=(navigator.getGamepads?navigator.getGamepads():[])||[];
+  for(const p of pads){
+    if(!p)continue;const j='JOY'+(p.index+1)+'_';
+    if(!gpBase)gpBase={};
+    // a pad first seen while listening is woken up by the very press we want to capture: buttons start released
+    const base=gpBase[p.index]||(gpBase[p.index]={b:p.buttons.map(()=>false),a:p.axes.map(()=>0)});
+    for(let i=0;i<p.buttons.length;i++){
+      if(p.buttons[i].pressed&&!base.b[i]){
+        if(i>=12&&i<=15){assign(j+['UP','DOWN','LEFT','RIGHT'][i-12]);return}
+        if(i===6){assign(j+'ZAXIS_POS');return}
+        if(i===7){assign(j+'ZAXIS_NEG');return}
+        if(PADBTN[i]){assign(j+'BUTTON'+PADBTN[i]);return}
+      }else if(!p.buttons[i].pressed)base.b[i]=false;
+    }
+    const names=['XAXIS','YAXIS','RXAXIS','RYAXIS'];
+    for(let i=0;i<Math.min(4,p.axes.length);i++){
+      const d=p.axes[i]-base.a[i];
+      if(Math.abs(d)>0.6){
+        const analog=ANALOG.test(listenRow);
+        assign(j+names[i]+(analog?'':(d>0?'_POS':'_NEG')));return;
+      }
+    }
+  }
+  gpTimer=requestAnimationFrame(pollPad);
+}
+document.addEventListener('keydown',e=>{
+  if(!listenRow)return;
+  e.preventDefault();e.stopPropagation();
+  if(e.code==='Escape'){stopListen();return}
+  const t=codeToKey(e.code);
+  if(t)assign(t);else toast('Esa tecla no es compatible con Supermodel');
+},true);
+document.addEventListener('mousedown',e=>{
+  if(!listenRow)return;
+  if(e.target.closest('[data-add]'))return;
+  if(e.target.closest('.ctl-row.listen')){
+    e.preventDefault();assign(['','MOUSE_LEFT_BUTTON','MOUSE_MIDDLE_BUTTON','MOUSE_RIGHT_BUTTON'][e.button===0?1:e.button===1?2:3]);
+  }
+},true);
+document.addEventListener('mousemove',e=>{
+  if(!listenRow||!ANALOG.test(listenRow))return;
+  if(!window._mm){window._mm={x:e.clientX,y:e.clientY};return}
+  const dx=Math.abs(e.clientX-window._mm.x),dy=Math.abs(e.clientY-window._mm.y);
+  if(dx>180)assign('MOUSE_XAXIS');else if(dy>180)assign('MOUSE_YAXIS');
+});
+document.addEventListener('click',e=>{
+  const ou=e.target.closest('[data-url]');if(ou){api('open-url',{url:ou.dataset.url});return}
+  if(e.target.id==='gotoset'){e.preventDefault();view='settings';render();return}
+  const a=e.target.closest('[data-add]'),c=e.target.closest('[data-clr]'),d=e.target.closest('[data-del]');
+  if(a){window._mm=null;startListen(a.dataset.add)}
+  else if(c){setToks(c.dataset.clr,[])}
+  else if(d){const [k,i]=d.dataset.del.split(':');const l=toks(k);l.splice(+i,1);setToks(k,l)}
+});
+/* settings form */
+function form(vals){
+  const v={...S.defaults,...vals};
+  return FIELDS.map(([sec,fs])=>`<div class="sec">${sec}</div><div class="set">`+fs.map(([k,label,type,a,b])=>{
+    const val=v[k];let c='';
+    if(type==='bool')c=`<label class="sw"><input type="checkbox" data-k="${k}" ${val?'checked':''}><span></span></label>`;
+    else if(type==='res')c=`<select data-k="${k}">${S.resolutions.map(r=>`<option ${r===val?'selected':''}>${r}</option>`).join('')}${S.resolutions.includes(val)?'':`<option selected>${esc(val)}</option>`}</select>`;
+    else if(type==='sel')c=`<select data-k="${k}" data-n="1">${a.map(([x,t])=>`<option value="${x}" ${x==val?'selected':''}>${t}</option>`).join('')}</select>`;
+    else if(type==='range')c=`<span><input type="range" data-k="${k}" data-n="1" min="${a??0}" max="${b??100}" value="${val}"> <b style="display:inline-block;width:34px;text-align:right">${val}</b></span>`;
+    else if(type==='num')c=`<input type="number" data-k="${k}" data-n="1" min="0" value="${val}">`;
+    else if(type==='text')return `<label class="full">${label}</label><input type="text" class="full" data-k="${k}" value="${esc(val)}" placeholder="-opción=valor …">`;
+    return `<label>${label}</label>${c}`}).join('')+'</div>').join('');
+}
+function bind(obj,save,root=document){
+  let t;
+  root.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{
+    const k=el.dataset.k;
+    obj[k]=el.type==='checkbox'?el.checked:(el.dataset.n?Number(el.value):el.value);
+    if(el.type==='range')el.nextElementSibling.textContent=el.value;
+    clearTimeout(t);t=setTimeout(save,300);
+  }));
+}
+/* drawer */
+function open(id){
+  const g=games.find(x=>x.id===id);cur=g;
+  const own=S.games[id];const vals=own||S.global;
+  const d=$('#drawer');
+  d.innerHTML=`${cover(g,'hero','<button class="x" id="dx">✕</button>')}
+  <div class="body"><h3>${esc(g.title)}</h3><div class="meta">${esc(g.version)} · ${esc(g.year)} · ${esc(g.maker)} · Step ${esc(g.stepping)}<br>ROM: ${esc(id)}.zip ${g.hasRom?'':'<b style="color:#ff7a99">(no encontrado)</b>'}</div>
+  <div class="row"><button class="btn primary" id="go" ${g.hasRom?'':'disabled style="opacity:.4"'}>▶ Jugar</button><button class="btn" id="fv">${g.fav?'★ Quitar favorito':'☆ Favorito'}</button></div>
+  <div class="sec" style="margin-top:0">Portada</div>
+  <div class="set" style="margin-bottom:18px"><button class="btn full" id="cv-web">🔎 Buscar portada en la Web</button>
+   <input type="text" class="full" id="cv-src" placeholder="Pega la URL de la imagen o la ruta de un archivo…">
+   <button class="btn" id="cv-use">Usar esta imagen</button><button class="btn" id="cv-del">Quitar portada personalizada</button><div class="full" id="cv-msg" style="color:var(--mute);font-size:12px">Se abre la búsqueda de imágenes en tu navegador: copia la dirección de la imagen que te guste y pégala aquí.</div></div>
+  <div class="scopebar"><label class="sw"><input type="checkbox" id="own" ${own?'checked':''}><span></span></label> Usar ajustes propios para este juego ${own?'':'<i>(ahora se usan los globales)</i>'}</div>
+  <div id="frm" style="${own?'':'opacity:.45;pointer-events:none'}">${form(vals)}</div></div>`;
+  $('#ov').classList.add('on');d.classList.add('on');
+  $('#dx').onclick=close;
+  $('#cv-web').onclick=()=>api('web-search',{query:g.title+' '+g.year});
+  $('#cv-use').onclick=async()=>{const r=await api('cover',{game:id,source:$('#cv-src').value});
+    if(!r.ok){$('#cv-msg').textContent=r.error;return}
+    games=await api('library');open(id);render();toast('Portada actualizada')};
+  $('#cv-del').onclick=async()=>{await api('cover-remove',{game:id});games=await api('library');open(id);render()};
+  $('#go').onclick=()=>play(id);
+  $('#fv').onclick=async()=>{await api('favorite',{game:id,fav:!g.fav});g.fav=!g.fav;open(id);render()};
+  let local={...S.defaults,...vals};
+  const saveOwn=()=>{S.games[id]=local;api('settings',{game:id,values:local});g.custom=true};
+  bind(local,saveOwn,$('#frm'));
+  $('#own').onchange=async e=>{
+    if(e.target.checked){local={...S.defaults,...S.global};S.games[id]=local;await api('settings',{game:id,values:local});g.custom=true}
+    else{delete S.games[id];await api('settings',{game:id,reset:true});g.custom=false}
+    open(id);render();
+  };
+}
+function close(){$('#ov').classList.remove('on');$('#drawer').classList.remove('on')}
+async function play(id){
+  const r=await api('launch',{game:id});
+  if(!r.ok)toast(r.error);else{close();poll()}
+}
+/* running state */
+let was=false;
+async function poll(){
+  const s=await api('status');
+  $('#runbar').classList.toggle('on',s.running);
+  if(s.running){const g=games.find(x=>x.id===s.game);$('#runname').textContent=g?g.title:s.game}
+  if(was&&!s.running&&view==='log')render();
+  was=s.running;
+}
+setInterval(poll,1500);
+/* events */
+$('#ov').onclick=close;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('#stop').onclick=async()=>{await api('stop',{});poll()};
+$('#vm-grid').onclick=()=>{vmode='grid';localStorage.setItem('vmode',vmode);render()};
+$('#vm-list').onclick=()=>{vmode='list';localStorage.setItem('vmode',vmode);render()};
+$('#q').oninput=render;$('#sort').onchange=render;$('#clones').onchange=render;
+$$('.nav[data-v]').forEach(n=>n.onclick=()=>{view=n.dataset.v;render()});
+$('#view').addEventListener('click',async e=>{
+  const f=e.target.closest('[data-fav]'),p=e.target.closest('[data-play]'),c=e.target.closest('.card,.row2');
+  if(f){e.stopPropagation();const g=games.find(x=>x.id===f.dataset.fav);g.fav=!g.fav;await api('favorite',{game:g.id,fav:g.fav});render();return}
+  if(p){e.stopPropagation();play(p.dataset.play);return}
+  if(c)open(c.dataset.id);
+});
+load();poll();
+</script>
+</body>
+</html>
