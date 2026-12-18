@@ -358,7 +358,7 @@ function pollPad(){
     const base=gpBase[p.index]||(gpBase[p.index]={b:p.buttons.map(()=>false),a:p.axes.map(()=>0)});
     for(let i=0;i<p.buttons.length;i++){
       if(p.buttons[i].pressed&&!base.b[i]){
-        if(i>=12&&i<=15){assign(j+['UP','DOWN','LEFT','RIGHT'][i-12]);return}
+        if(i>=12&&i<=15){assign(j+'POV1_'+['UP','DOWN','LEFT','RIGHT'][i-12]);return}
         if(i===6){assign(j+'ZAXIS_POS');return}
         if(i===7){assign(j+'ZAXIS_NEG');return}
         if(PADBTN[i]){assign(j+'BUTTON'+PADBTN[i]);return}

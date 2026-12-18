@@ -22,7 +22,7 @@ from urllib.parse import unquote, urlparse
 
 FROZEN = getattr(sys, "frozen", False)
 APP_NAME = "Model3 Paradise"
-APP_VERSION = "0.9.12"
+APP_VERSION = "0.9.13"
 OPEN_URLS = {
     "https://github.com/trzy/Supermodel",
     "https://www.gnu.org/licenses/gpl-3.0.html",

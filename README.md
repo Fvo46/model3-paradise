@@ -112,7 +112,7 @@ shown in a native WebView2 window through [pywebview](https://github.com/r0x0r/p
 
 - The interface is currently in **Spanish**. Translations are welcome — all UI text is in `src/ui/index.html`.
 - Gamepad capture is calibrated for **Xbox/XInput-style pads**. Other pads may report different button numbers; you can still edit the bindings by hand.
-- Developed and tested on Windows 11 with an NVIDIA GPU. Release 0.9.12 bundles Supermodel `0.4-20261201-git-792e338`. A ROM set must match the checksums in the Supermodel version you bundle — when Supermodel updates a definition, a dump that used to load may need the updated file.
+- Developed and tested on Windows 11 with an NVIDIA GPU. Release 0.9.13 bundles Supermodel `0.4-20261201-git-792e338`. A ROM set must match the checksums in the Supermodel version you bundle — when Supermodel updates a definition, a dump that used to load may need the updated file.
 
 ## Authorship & AI disclosure
 
